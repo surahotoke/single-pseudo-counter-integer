@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>単体擬似要素への指定のみでcounter()を&lt;integer&gt;に変換する</title>
+  <style>
+    hr {
+      all: initial;
+      counter-reset: X Y;
+    }
+    hr::before {
+      counter-set: x 110 y 6;
+    }
+    hr::before {
+      content: counter(y, y) counter(x, x) ' ';
+      display: block;
+      white-space: pre;
+      width: 0;
+      height: 0;
+      font-size: 0;
+      letter-spacing: 1px;
+      line-height: 1px;
+      overflow: auto;
+      animation: linear;
+      animation-name: x, y;
+      animation-timeline: scroll(self x), scroll(self y);
+      animation-range: -1px;
+      --X: --decode(var(--x));
+      --Y: --decode(var(--y));
+    }
+    @counter-style x {
+      system: symbolic;
+      symbols: ' ';
+      fallback: --none;
+    }
+    @counter-style y {
+      system: symbolic;
+      symbols: '\A';
+      fallback: --none;
+    }
+    @counter-style --none {
+      system: cyclic;
+      symbols: '';
+    }
+    @function --decode(--x <number>) returns <integer> {
+      result: calc(1 / var(--x) - 2);
+    }
+    @keyframes x {
+      to {
+        --x: 1;
+      }
+    }
+    @keyframes y {
+      to {
+        --y: 1;
+      }
+    }
+    @property --x {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 0;
+    }
+    @property --y {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 0;
+    }
+    hr::before {
+      counter-increment: X var(--X) Y var(--Y);
+    }
+    hr::after {
+      white-space: pre;
+      content: "x: " counter(X) '\A y: ' counter(Y);
+    }
+  </style>
+</head>
+<body>
+  <hr>
+</body>
+</html>
